@@ -268,7 +268,7 @@ function configurarBotonesEstaticos() {
         btnFinalizar.addEventListener("click", procesarCompra);
     }
 
-    // NUEVO: Evento para cerrar sesión
+    // Evento para cerrar sesión
 
     const btnCerrar = document.getElementById("btn-cerrar-sesion");
     if (btnCerrar) {

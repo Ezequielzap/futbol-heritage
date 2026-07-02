@@ -1,0 +1,30 @@
+<%- include("partials/head.ejs") %>
+<%- include("partials/nav.ejs") %> 
+
+<main>
+    <section class="secccion-productos">
+
+        <h2> <%= about %>  </h2>
+        
+        <div id="contenedor-productos">
+
+            <% productsArray.forEach(producto => { %>
+                
+                <div class="card-producto"> 
+                    <img src="<%= producto.img %>" alt="<%= producto.nombre %>">
+                    
+                    <h4><%= producto.nombre %></h4>
+                    
+                    <p>Id: <%= producto.id %></p>
+                    
+                    <p>$ <%= producto.precio %></p>
+                </div>
+
+            <% }) %>  
+            
+        </div>
+        
+    </section>
+</main>
+
+<%- include("partials/footer.ejs") %>

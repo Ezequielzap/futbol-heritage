@@ -1,32 +1,31 @@
-/*==============================
-        RUTAS DE PRODUCTO
-==============================*/
+/*========================
+    Rutas producto
+========================*/
 
 import { Router } from "express";
-import { validateId,validarProduct } from "../middlewares/middlewares.js";
+import { validateId, validateProduct } from "../middlewares/middlewares.js";
 import { createProduct, getAllProducts, getProductById, modifyProduct, removeProduct } from "../controllers/product.controllers.js";
 const router = Router();
 
-//GET all product
+// GET all products 
 router.get("/", getAllProducts);
 
 
-// GET product by id
-
-//el router recibe una peticion get con esta URL ("/:id") llama al middleware (validateID)
-router.get("/:id", validateId, getProductById );
+// GET product by id  //middleware     //callback de modelo
+router.get("/:id", validateId, getProductById);
 
 
-// POST product
-router.post("/", validarProduct,createProduct );
+// POST product  //middleware     //callback de modelo
+router.post("/", validateProduct, createProduct);
 
 
-//PUT products
-router.put("/" ,validarProduct,modifyProduct);
+// PUT product  //middleware     //callback de modelo
+router.put("/", validateProduct, modifyProduct);
 
-// DELETE product
+
+
+// DELETE product    //middleware //callback de modelo
 router.delete("/:id", validateId, removeProduct);
-
 
 
 export default router;

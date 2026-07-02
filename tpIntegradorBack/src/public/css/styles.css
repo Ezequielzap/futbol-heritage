@@ -16,16 +16,9 @@
     box-sizing: border-box;
 }
 
-:root {
-    --msg-error-bg: #f8d7da;
-    --msg-error-color: #58151c;
-    --msg-error-border: #f1aeb5;
-}
-
 /* ==================
    GENERALES
 ================== */
-
 body {
     background-color: #292929;
     color: white;
@@ -53,13 +46,11 @@ span {
 /* ==================
    HEADER
 ================== */
-
 header {
     background-color: black;
     border-radius: 15px;
     padding: 15px;
     min-height: 80px;
-
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -93,7 +84,6 @@ header {
 /* ==================
    TITULOS
 ================== */
-
 h2 {
     text-align: center;
     margin: 30px 0;
@@ -104,7 +94,6 @@ h2 {
 /* ==================
    PRODUCTOS
 ================== */
-
 #contenedor-productos {
     display: flex;
     flex-wrap: wrap;
@@ -115,26 +104,21 @@ h2 {
 .card-producto {
     background-color: white;
     color: black;
-
     width: 180px;
     min-height: 230px;
-
     border-radius: 15px;
-
     padding: 15px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-
     box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
 }
 
 .card-producto img {
     width: 100px;
     height: 100px;
-    object-fit: contain;
+    object-fit: contain; /* Evita que las pelotas de fútbol se deformen */
 }
 
 .card-producto h4 {
@@ -149,18 +133,14 @@ h2 {
 /* ==================
    LISTAS GET
 ================== */
-
 .lista-producto {
     display: flex;
     align-items: center;
     justify-content: space-around;
-
     width: 100%;
     background-color: white;
     color: black;
-
     border-radius: 10px;
-
     margin-top: 15px;
     margin-bottom: 15px;
     padding: 15px;
@@ -178,69 +158,49 @@ h2 {
 /* ==================
    FORMULARIOS
 ================== */
-
-form,.form-alta {
+form, .form-alta {
     display: flex;
     flex-direction: column;
     width: 100%;
     max-width: 500px;
     margin: 40px auto;
-
 }
 
-
-input,
-select,
-textarea {
+input, select, textarea {
     width: 100%;
     padding: 10px;
     margin-bottom: 15px;
-
     border: none;
     border-radius: 6px;
-
     background-color: #444;
     color: white;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus, select:focus, textarea:focus {
     outline: 2px solid #777;
 }
 
 /* ==================
    BOTONES
 ================== */
-
-button,
-input[type="submit"] {
+button, input[type="submit"] {
     background-color: #333333;
     color: white;
-
     padding: 10px 15px;
-
     border: none;
     border-radius: 6px;
-
     cursor: pointer;
-
     transition: 0.3s;
 }
 
-button:hover,
-input[type="submit"]:hover {
+button:hover, input[type="submit"]:hover {
     background-color: #4a4a4a;
 }
-
-
 
 /* ==================
    RESPONSIVE
 ================== */
-
 @media(max-width: 768px) {
-
     header {
         flex-direction: column;
         gap: 20px;
@@ -261,9 +221,8 @@ input[type="submit"]:hover {
     }
 }
 
-
 /* ==================
-       ERRORES
+   ERRORES
 ================== */
 .mensaje {
     border-radius: 6px;

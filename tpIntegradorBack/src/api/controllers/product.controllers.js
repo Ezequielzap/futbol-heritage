@@ -1,155 +1,206 @@
-/*==================================
-        CONTROLADORES DE PRODUCTOS  
-===================================*/
+/*================================
+    Controladores de productos
+*================================*/
 
-import connection from "../database/db.js";
-import productModels from "../models/product.models.js";
 
-//GET ALL PRODUCTS
+//gestionan peticiones y respuestas 
+
+import ProductModels from "../models/product.models.js";
+
+
+////////////////////
+// Get all products
 export const getAllProducts = async (req, res) => {
 
+    // Optimizacion 1: Manejar errores con try catch
     try {
 
-        const [rows] = await productModels.selectAllProducts();// En rows guardamos los resultados de nuestra sentencia SQL
+        /* Aca el controlador le delega al modelo product.models.js TODA la comunicacion con la BBDD (que lo importa como ProductModels)
 
-        //rows = info de las filas
-        //fields = info de los campos
+            ////////////////////
+            // Seleccionar todos los productos
+            const selectAllProducts = () => {
+                // Optimizacion 3: Extraemos la sentencia en una variable y la optimizamos
+                // Sacamos SELECT * para evitar traer columnas innecesarias (+ eficiencia en memoria y en red)
+                const sql = "SELECT id, name, price, image FROM products";
 
-        // Optimizacion 2: Respuesta 404 si la BBDD no devuelve productos
+                // Con el destructuring separamos los resultados (rows) y la metadata (field)
+                return connection.query(sql);
+            }
+        */
+        const [rows, fields] = await ProductModels.selectAllProducts();
+
+        // Optimizacion 4: Devolvemos error 404 si no hay productos
         if (rows.length === 0) {
             return res.status(404).json({
-                message: "No se encontraron productos"
-            })
+               message: "No se encontraron productos" 
+            });
         }
+    
+        // console.log(rows);
         res.status(200).json({
-
-            ///////////////////
-            // Optimizacion 3: Opcional, podemos devolver la cantidad de productos
-            total: rows.length,//metada data util para el frond
-            payload: rows
+            payload: rows,
+            total: rows.length // Metadata util para el front
         });
-    } catch (error) {
-        console.log("Error obteniendo productos: ", error.message);
 
-        // Optimizacion 4: Si fallo la conexion a la BBDD, tardo demasiado, la tabla no existe o hay error de sintaxis
+    } catch (error) {
+        console.log(error); // La consola del servidor nos mostrara cual fue el error cuando nos comunicamos con la BBDD
+
+        // Optimizacion 2: Devolvemos errores 500
         res.status(500).json({
             message: "Error interno del servidor al obtener productos"
         })
     }
-
 }
 
-//GET  PRODUCT BY ID
+
+
+////////////////////
+// Get product by id
 export const getProductById = async (req, res) => {
 
+    // Optimizacion 1: Incorporamos manejo de errores con try catch
     try {
+        // Gracias al middleware validateId ya valido este dato y lo recibo en req.id
+        // const id = req.params.id; -> este id se encuentra dentro de req.id
 
-        const [rows] = await productModels.selectProductById(req.id);
+        
+        const [rows] = await ProductModels.selectProductById(req.id);
 
-        // Optimizacion 2: Respuesta 404 si la BBDD no devuelve productos con ese id
+        // Optimizacion 4: Devolvemos error 404 si no hay productos con ese id
         if (rows.length === 0) {
             return res.status(404).json({
-                message: `No se encontraron productos con ID ${req.id}`
-            })
+                message: `No se encontraron productos con id ${req.id} `
+            });
         }
-
-
+    
         res.status(200).json({
             payload: rows
         })
 
     } catch (error) {
-        console.log(error)
+        console.log(error);
+
+        // Optimizacion 2: Devolvemos errores 500
         res.status(500).json({
-            message: "error interno del Servidor al obtener productos"
+            message: "Error interno del servidor al obtener productos"
         })
     }
 }
 
 
-//CREATE PRODUCT (POST)
-
+////////////////////
+// Create product
 export const createProduct = async (req, res) => {
 
-    // Gracias al middleware router.use(express.json()) -> Recibimos un objeto JS ya parseado
+    // Optimizacion 1: Agregamos manejo de errores con try catch
     try {
-        // (Destructirin) Extraemos los valores que vienen en el CUERPO (body) de la peticion http (HTTP Request)
+        // Gracias al middleware router.use(express.json()) -> Recibimos un objeto JS ya parseado
+        // console.log(req.body);
+    
+        // Extraemos los valores que vienen en el CUERPO (body) de la peticion http (HTTP Request)
+
+        console.log(req.body);
+        /*
+            {
+            name: 'Desinfectante Cif concentrado',
+            image: 'https://higiton.com.br/cif-desinfetante-concentrado-floral-5l-unilever/',
+            category: 'drink',
+            price: 5000
+            }
+
+        // Gracias al destructuring en una linea resolvemos lo que aca hacemos en 4
+        let nombre = req.body.name;
+        let imagen = req.body.imagen;
+        let categoria = req.body.categoria;
+        let precio = req.body.precio;
+
+        const { name, image, category, price } = req.body;
+        */
+        console.table(req.body);
+
         const { name, image, category, price } = req.body;
 
-        //optimizacion 3: sanitizamos los strings antes de insertarlos , para normalizar los datos
+        // Optimizacion 3: Sanitizamos los strings antes de insertarlos, para normalizar los datos
         const cleanName = name.trim();
 
-        const [rows] = await productModels.insertProduct(cleanName, image, price, category);
 
-        //la respuesta es un estado 200(ok) con un JSON
-        res.status(200).json({
+        const [rows] = await ProductModels.insertProduct(cleanName, image, category, price);
+    
+        // Optimizacion 5: En lugar de 200 OK, 201 Created
+        res.status(201).json({
             message: `Producto creado con exito con id ${rows.insertId}`,
-            productId: rows.insertId//devolvemos info util como el nuevo id creado
+            productId: rows.insertId // Optimizacion 4: Devolvemos info util como el nuevo id creado
         });
 
-
     } catch (error) {
-        console.log(error)
+        console.log(error);
 
+        // Optimizacion 2: Devolvemos errores 500
         res.status(500).json({
-            message: "error interno del servidor al crear productos"
+            message: "Error interno del servidor al crear productos"
         })
     }
 }
 
-//MODIFY PRODUCT (PUT)
+
+
+
+////////////////////
+// Modify product
 export const modifyProduct = async (req, res) => {
 
+    // Optimizacion 1: Agregamos manejo de errores con try catch
     try {
-        //aplicamos destructuring por que req.body es un objeto, parseada por el middelmar express.json
         const { id, name, image, price, category } = req.body;
 
-                //el primer valor del await es pending , que se completa con aceptado y rechazado (va al catch)
-        const [result] = await productModels.updateProduct(name, image, price, category, id);
+        const [result] = await ProductModels.updateProduct(name, image, price, category, id);
 
-        //optimizacion : verificamos si realmente se actualizo algo
-        if(result.affectedRows === 0){
+        // Optimizacion 2: Verificamos si realmente se actualizo algo
+        if (result.changedRows === 0) {
             return res.status(404).json({
-                message : `No se Actualizo el producto`
+                message: `No se actualizo el producto`
             })
         }
-
-        //devolvemos un respuesta con cod de estado 200 con un json
+        
         return res.status(200).json({
             message: "Producto actualizado correctamente"
         });
 
-    } catch (error) {
-        console.log(error)
-        
-        res.status(500).json({
-            message: "error interno del servidor al crear producto"
-        })
-    }
 
+    } catch (error) {
+        console.log(error);
+
+        // Optimizacion 3: Devolvemos errores 500
+        res.status(500).json({
+            message: "Error interno del servidor al crear productos"
+        });
+    }
 }
 
-//REMOVE PRODUCT (DELETE)
+
+
+////////////////////
+// Remove product
 export const removeProduct = async (req, res) => {
-
+    
+    // Optimizacion 1: Incorporamos manejo de errores con try catch
     try {
-
-        //validamos en id en el middleware
+        // El middleware ya valida y anexa el id en req.id
         //const id = req.params.id;
-
-        await productModels.deleteProduct(req.id)
-
+        
+        await ProductModels.deleteProduct(req.id);
+        
         res.status(200).json({
             message: `Producto con id ${req.id} eliminado correctamente`
         });
-
-
+        
     } catch (error) {
-        console.log(error)
+        console.log(error);
+        
+        // Optimizacion 2: Devolvemos errores 500
         res.status(500).json({
-            message: "error interno del servidor al eliminar productos"
+            message: "Error interno del servidor al eliminar productos"
         })
     }
 }
-
-

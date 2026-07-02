@@ -1,11 +1,18 @@
-/*==============================
-        ARCHIVO DE BARRIL   
-==============================*/
-
+/*========================
+    Archivo de barril
+========================*/
 import productRoutes from "./product.routes.js";
+import viewRoutes from "./view.routes.js";
+import authRoutes from "./auth.routes.js";
+import userRoutes from "./user.routes.js";
 
-//Lo que hace este Atchivo : Centraliza todas las rutas y las exporta con un nombre
+
+// Centraliza todas las rutas y las exporta con un nombre
+// toda ruta hecha debe pasar primero por aqui para ser exportada
 
 export {
-    productRoutes
+    productRoutes,
+    viewRoutes,
+    authRoutes,
+    userRoutes
 }
