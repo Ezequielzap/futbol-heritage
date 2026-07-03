@@ -149,14 +149,13 @@ export const createProduct = async (req, res) => {
 ////////////////////
 // Modify product
 export const modifyProduct = async (req, res) => {
-
-    // Optimizacion 1: Agregamos manejo de errores con try catch
     try {
-        const { id, name, image, price, category } = req.body;
+        // Extraemos 'activo' que viene desde el formulario del frontend
+        const { id, name, image, price, category, activo } = req.body;
 
-        const [result] = await ProductModels.updateProduct(name, image, price, category, id);
+        // Se lo pasamos al modelo convirtiéndolo a Número (0 o 1)
+        const [result] = await ProductModels.updateProduct(name, image, price, category, Number(activo), id);
 
-        // Optimizacion 2: Verificamos si realmente se actualizo algo
         if (result.changedRows === 0) {
             return res.status(404).json({
                 message: `No se actualizo el producto`
@@ -167,13 +166,10 @@ export const modifyProduct = async (req, res) => {
             message: "Producto actualizado correctamente"
         });
 
-
     } catch (error) {
         console.log(error);
-
-        // Optimizacion 3: Devolvemos errores 500
         res.status(500).json({
-            message: "Error interno del servidor al crear productos"
+            message: "Error interno del servidor al modificar el producto"
         });
     }
 }

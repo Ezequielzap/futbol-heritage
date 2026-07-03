@@ -99,7 +99,7 @@ function renderizarProducto(producto) {
     });
 }
 
-// Funcion para realizar una operacion delete
+// Funcion para realizar una operacion put/update
 async function crearFormularioPut(event, producto) {
 
     event.stopPropagation();
@@ -118,18 +118,17 @@ async function crearFormularioPut(event, producto) {
 
             <label for="categoryProd">Categoria</label>
             <select name="category" id="categoryProd" required>
-                <option value="pelota">pelota</option>
-                <option value="botin">botin</option>
+                <option value="pelota" ${producto.categoria === 'pelota' ? 'selected' : ''}>pelota</option>
+                <option value="botin" ${producto.categoria === 'botin' ? 'selected' : ''}>botin</option>
             </select>
 
             <label for="priceProd">Precio</label>
             <input type="number" name="price" id="priceProd" value="${producto.precio}" required>
 
-            <!-- Aca podemos hacer la baja logica que pide el TP -->
-            <label for="activeProd">Activo</label>
-            <select name="active" id="activeProd">
-                <option value="1">activo</option>
-                <option value="0">inactivo</option>
+            <label for="activeProd">Estado en Tienda</label>
+            <select name="activo" id="activeProd">
+                <option value="1" ${producto.activo == 1 ? 'selected' : ''}>Activo</option>
+                <option value="0" ${producto.activo == 0 ? 'selected' : ''}>Inactivo</option>
             </select>
             
             <div>
@@ -152,14 +151,15 @@ async function crearFormularioPut(event, producto) {
 async function actualizarProducto(event) {
     event.preventDefault(); // Evitamos el envio por defecto del formulario
 
-    // Recogemos los datos del formulario en un objeto FormData (no podemos hacerle JSON.stringify())
+    // Recogemos los datos del formulario en un objeto FormData
     const formData = new FormData(event.target); 
 
-    // Parseamos este objeto FormData a un objeto JS para poder enviarlo como JSON con JSON.stringify() en el cuerpo de la peticion
+    // Parseamos a un objeto JS literal
     const data = Object.fromEntries(formData.entries()); 
 
-        // Optimizacion 3: parseamos price antes de enviarlo, porque FormData devuelve todo como strings
-        data.price = Number(data.price);
+    // Optimizaciones de tipos de datos antes de enviar
+    data.price = Number(data.price);
+    data.activo = Number(data.activo); // Convertimos el "1" o "0" del select a número puro
 
     try {
         const response = await fetch("http://localhost:3000/api/products/",{
@@ -175,31 +175,25 @@ async function actualizarProducto(event) {
         const result = await response.json();
         console.log(result);
 
-        // Optimizacion : Manejamos una respuesta no ok del servidor
+        // Manejamos una respuesta no ok del servidor
         if (!response.ok) {
-
-            console.log(`Lista de errores: \n ${result.listaErrores.length}`);
+            console.log(`Lista de errores: \n ${result.listaErrores ? result.listaErrores.length : 0}`);
             contenedorForm.innerHTML = "";
-            // TO DO: Crear mostrarListaErrores
             if (result.listaErrores) {
                 mostrarListaErrores(result.listaErrores);
             }
             mostrarMensaje("error", result.message);
-            console.log(result);
-            result.listaErrores.forEach(error => {
-                console.log(error);
-            })
-            console.log(result.listaErrores)
             return;
-
         }
 
-        getProductForm.innerHTML = "";
+        // Si todo sale bien, limpiamos los formularios viejos y damos el mensaje de éxito
+        getProductForm.reset(); // Limpia el buscador de ID
         contenedorForm.innerHTML = "";
         mostrarMensaje("exito", result.message);
         console.log(result.message);
 
     } catch (error) {
         console.error(error);
+        mostrarMensaje("error", "Error de conexión al intentar actualizar");
     }
 }
