@@ -27,7 +27,7 @@ const validateId = (req, res, next) => {
 
 
 // Middleware para validar los campos de un formulario
-const categoriasValidas = ["food", "drink"];
+const categoriasValidas = ["pelota", "botin"];
 const validateProduct = (req, res, next) => {
     
     const { name, image, price, category } = req.body; // Recogemos los datos del body
