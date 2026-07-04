@@ -20,7 +20,7 @@ function inicializarAplicacion() {
 
 function configurarNombreUsuario() {
     let nombreIngresado = localStorage.getItem("clienteNombre");
-    
+
     const pantallaLogin = document.getElementById("pantalla-login");
     const contenidoTienda = document.getElementById("contenido-tienda");
     const contenedorNombre = document.getElementById("nombreUsuarioHeader");
@@ -39,7 +39,7 @@ function configurarNombreUsuario() {
         if (formulario) {
             formulario.addEventListener("submit", (evento) => {
                 evento.preventDefault(); // Evita que la página se recargue
-                
+
                 const inputNombre = document.getElementById("input-login-nombre");
                 let nombre = inputNombre.value.trim();
 
@@ -48,7 +48,7 @@ function configurarNombreUsuario() {
                 }
 
                 // Guardamos en LocalStorage
-                
+
                 localStorage.setItem("clienteNombre", nombre);
 
                 // Actualizamos el header
@@ -78,12 +78,12 @@ async function cargarProductosDesdeServidor() {
         }
 
         const datos = await respuesta.json();
-        
+
         // Asignamos el payload
 
-        todosLosProductos = datos.payload; 
+        todosLosProductos = datos.payload;
         productosFiltrados = todosLosProductos;
-        
+
         renderizarCatalogo();
     } catch (error) {
         console.error("Hubo un problema al cargar los productos:", error.message);
@@ -108,7 +108,7 @@ function filtrarPorCategoria(categoriaSeleccionada) {
 function renderizarCatalogo() {
     const contenedor = document.getElementById("contenedor-productos");
     if (!contenedor) return;
-    
+
     contenedor.innerHTML = "";
 
     if (productosFiltrados.length === 0) {
@@ -119,7 +119,7 @@ function renderizarCatalogo() {
     productosFiltrados.forEach(producto => {
         const tarjeta = document.createElement("div");
         tarjeta.classList.add("tarjeta-producto");
-        
+
         tarjeta.innerHTML = `
             <img src="${producto.img}" alt="${producto.nombre}" class="producto-imagen">
             <h3>${producto.nombre}</h3>
@@ -143,14 +143,14 @@ function renderizarCatalogo() {
 
 function cargarCarritoDesdeLocalStorage() {
     const datosGuardados = localStorage.getItem("carrito");
-    
+
     if (datosGuardados) {
         carrito = JSON.parse(datosGuardados);
     } else {
         carrito = [];
     }
-    
-    dibujarCarrito(); 
+
+    dibujarCarrito();
 }
 
 
@@ -239,7 +239,7 @@ function dibujarCarrito() {
 function alterarCantidad(evento, cambio) {
     const idProducto = parseInt(evento.target.getAttribute("data-id"));
     const item = carrito.find(producto => producto.id === idProducto);
-    
+
     if (item) {
         item.cantidad += cambio;
         if (item.cantidad <= 0) {
@@ -278,7 +278,7 @@ function configurarBotonesEstaticos() {
             localStorage.removeItem("clienteNombre");
 
             // Recargamos la página para que el código vuelva a evaluar y muestre el Login
-            
+
             location.reload();
         });
     }
@@ -292,9 +292,14 @@ function procesarCompra() {
         alert("Tu carrito está vacío, añade productos primero.");
         return;
     }
+
+    imprimirTicket();
+
     alert("¡Compra procesada con éxito en Futbol Heritage!");
     carrito = [];
     localStorage.removeItem("carrito");
+    guardarYActualizarCarrito();
+
 }
 
 // Muestra un aviso en el contenedor del catálogo si la llamada de la API falla
@@ -304,4 +309,87 @@ function mostrarMensajeError(mensaje) {
     if (contenedor) {
         contenedor.innerHTML = `<p class="error-conexion">${mensaje}</p>`;
     }
+}
+
+
+//funcionalidad de imprimir 
+//<script src="http://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js" ></script>
+
+//gracias al CDN ya podemos usar las funcionalidades que trae jsPDF
+function imprimirTicket(){
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    const nombreUsuario = localStorage.getItem("clienteNombre") || "Invitado";
+
+    let y = 20;
+
+    doc.setFontSize(20);
+    doc.text("FUTBOL HERITAGE",20,y);
+
+    y+=10;
+
+    doc.setFontSize(12);
+
+    doc.text(`Cliente: ${nombreUsuario}`,20,y);
+
+    y+=8;
+
+    doc.text(`Fecha: ${new Date().toLocaleString()}`,20,y);
+
+    y+=10;
+
+    doc.text("--------------------------------------",20,y);
+
+    y+=10;
+
+    let total=0;
+
+    carrito.forEach(producto=>{
+
+        const subtotal = producto.precio * producto.cantidad;
+
+        total += subtotal;
+
+        doc.text(
+            `${producto.nombre} x${producto.cantidad}`,
+            20,
+            y
+        );
+
+        doc.text(
+            `$${subtotal}`,
+            150,
+            y
+        );
+
+        y+=8;
+
+    });
+
+    y+=5;
+
+    doc.text("--------------------------------------",20,y);
+
+    y+=10;
+
+    doc.setFontSize(16);
+
+    doc.text(`TOTAL: $${total}`,20,y);
+
+    y+=15;
+
+    doc.setFontSize(12);
+
+    doc.text("Gracias por comprar en Futbol Heritage",20,y);
+
+    const fecha = new Date();
+
+    const nombreArchivo =
+        `ticket-${nombreUsuario}-${fecha.toISOString().slice(0,10)}.pdf`;
+
+    doc.save(nombreArchivo);
+
 }
