@@ -93,11 +93,11 @@ function mostrarProducto(producto) {
     let htmlProducto = `
         <ul>
             <li class="lista-producto">
-                <img src="https://pointlaventanita.com/wp-content/uploads/2024/05/chabona.webp" alt="Fernet Cola Chabona">
-                <p>Id: 41 / Nombre: Fernet Cola Chabona / <strong>Precio: $4200</strong></p>
+                <img src="${producto.img}" alt="${producto.nombre}">
+                <p>${producto.id} / Nombre:${producto.nombre}  / <strong>Precio: ${producto.precio}</strong></p>
             </li>
         </ul>
     `;
 
     contenedorProductos.innerHTML = htmlProducto;
-}
+}   
