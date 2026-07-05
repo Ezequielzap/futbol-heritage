@@ -4,7 +4,7 @@ import express from "express";
 import environments from "./src/api/config/environments.js";
 import cors from "cors";
 import { loggerURL } from "./src/api/middlewares/middlewares.js";
-import { authRoutes, productRoutes, viewRoutes, userRoutes } from "./src/api/routes/index.js";
+import { authRoutes, productRoutes, viewRoutes, userRoutes,saleRoutes } from "./src/api/routes/index.js";
 import { __dirname, join } from "./src/api/utils/index.js";
 import session from "express-session";
 const {port,session_key} = environments;
@@ -21,7 +21,7 @@ app.set("views", join(__dirname, "src/views"));
 ////////////////////
 // Middlewares
 // Los middlewares de aplicacion se ejecutan en TODAS las solicitudes
-app.use(cors()); // Middleware CORS basico para permitir todas las solicitudes
+app.use(cors()); // Middleware CORS basico para permitir todas las solicitudes , sin este saltan las politicas de privacidad 
 
 app.use(loggerURL); // Middleware logger para poder ver en consola toda la actividad de nuestro servidor
 
@@ -78,14 +78,17 @@ app.use("/api/products", productRoutes); // Todas las peticiones a esta URL se l
 // app.put("/api/products", getAllP...)
 // app.put("/api/products/:id", validateId, getAllP...)
 
-
-app.use("/api/users", userRoutes);
-
 // Rutas de vistas
 app.use("/dashboard", viewRoutes);
 
+//Rutas de usuarios
+app.use("/api/users", userRoutes);
+
+//rutas de autenticacion
 app.use("/login", authRoutes);
 
+//Rutas de ventas
+app.use("/api/sales", saleRoutes);
 
 
 
