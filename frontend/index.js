@@ -287,18 +287,62 @@ function configurarBotonesEstaticos() {
 
 // Verifica que haya elementos en el carrito, confirma la orden y limpia los datos
 
-function procesarCompra() {
+async function procesarCompra() {
     if (carrito.length === 0) {
         alert("Tu carrito está vacío, añade productos primero.");
         return;
     }
 
-    imprimirTicket();
+    // Calculamos el precio total de la compra
+    const precioTotal = carrito.reduce(
+        (total, producto) => total + (producto.precio * producto.cantidad),
+        0
+    );
 
-    alert("¡Compra procesada con éxito en Futbol Heritage!");
-    carrito = [];
-    localStorage.removeItem("carrito");
-    guardarYActualizarCarrito();
+    // Obtenemos el nombre del usuario
+    const nombreUsuario = localStorage.getItem("clienteNombre");
+
+    //optimizacion de errores
+    try {
+        // Realiza una petición HTTP asíncrona hacia el endpoint de ventas
+        const response = await fetch("http://localhost:3000/api/sales", {
+            method: "POST",
+            // Define las cabeceras para indicar el tipo de contenido que se envía
+            headers: {
+                "Content-Type": "application/json"
+            },
+            // Cuerpo de la petición: Se convierten los datos de JavaScript a una cadena JSON
+            body: JSON.stringify({
+                nombre_usuario: nombreUsuario,
+                precioTotal: precioTotal,
+                productos: carrito
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message);
+            return;
+        }
+
+        // Si la venta se registró correctamente
+
+        imprimirTicket();
+
+        alert("¡Compra procesada con éxito en Futbol Heritage!");
+
+        carrito = [];
+        localStorage.removeItem("carrito");
+        guardarYActualizarCarrito();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Error al registrar la compra.");
+
+    }
+
 
 }
 
@@ -316,7 +360,7 @@ function mostrarMensajeError(mensaje) {
 //<script src="http://unpkg.com/jspdf@latest/dist/jspdf.umd.min.js" ></script>
 
 //gracias al CDN ya podemos usar las funcionalidades que trae jsPDF
-function imprimirTicket(){
+function imprimirTicket() {
 
     const { jsPDF } = window.jspdf;
 
@@ -327,27 +371,27 @@ function imprimirTicket(){
     let y = 20;
 
     doc.setFontSize(20);
-    doc.text("FUTBOL HERITAGE",20,y);
+    doc.text("FUTBOL HERITAGE", 20, y);
 
-    y+=10;
+    y += 10;
 
     doc.setFontSize(12);
 
-    doc.text(`Cliente: ${nombreUsuario}`,20,y);
+    doc.text(`Cliente: ${nombreUsuario}`, 20, y);
 
-    y+=8;
+    y += 8;
 
-    doc.text(`Fecha: ${new Date().toLocaleString()}`,20,y);
+    doc.text(`Fecha: ${new Date().toLocaleString()}`, 20, y);
 
-    y+=10;
+    y += 10;
 
-    doc.text("--------------------------------------",20,y);
+    doc.text("--------------------------------------", 20, y);
 
-    y+=10;
+    y += 10;
 
-    let total=0;
+    let total = 0;
 
-    carrito.forEach(producto=>{
+    carrito.forEach(producto => {
 
         const subtotal = producto.precio * producto.cantidad;
 
@@ -365,31 +409,32 @@ function imprimirTicket(){
             y
         );
 
-        y+=8;
+        y += 8;
 
     });
 
-    y+=5;
+    y += 5;
 
-    doc.text("--------------------------------------",20,y);
+    doc.text("--------------------------------------", 20, y);
 
-    y+=10;
+    y += 10;
 
     doc.setFontSize(16);
 
-    doc.text(`TOTAL: $${total}`,20,y);
+    doc.text(`TOTAL: $${total}`, 20, y);
 
-    y+=15;
+    y += 15;
 
     doc.setFontSize(12);
 
-    doc.text("Gracias por comprar en Futbol Heritage",20,y);
+    doc.text("Gracias por comprar en Futbol Heritage", 20, y);
 
     const fecha = new Date();
 
     const nombreArchivo =
-        `ticket-${nombreUsuario}-${fecha.toISOString().slice(0,10)}.pdf`;
+        `ticket-${nombreUsuario}-${fecha.toISOString().slice(0, 10)}.pdf`;
 
     doc.save(nombreArchivo);
 
 }
+
