@@ -8,45 +8,31 @@
 import ProductModels from "../models/product.models.js";
 
 
-////////////////////
-// Get all products
-export const getAllProducts = async (req, res) => {
+// Get all products , api rest implementtada en la ruta y ejecutada en controlador,cerebro de la api rest
 
-    // Optimizacion 1: Manejar errores con try catch
+export const getAllProducts = async (req, res) => { //funcion flecha que express necesita obligadatoriamente
+    //manejamos los errores
     try {
+        //usamos destructuring              //consulta
+        const [rows, fields] = await ProductModels.selectAllProducts(); // aca espera la respuesta que le dara la base de datos mediante await en selectallproducts, va a buscar los productos
 
-        /* Aca el controlador le delega al modelo product.models.js TODA la comunicacion con la BBDD (que lo importa como ProductModels)
-
-            ////////////////////
-            // Seleccionar todos los productos
-            const selectAllProducts = () => {
-                // Optimizacion 3: Extraemos la sentencia en una variable y la optimizamos
-                // Sacamos SELECT * para evitar traer columnas innecesarias (+ eficiencia en memoria y en red)
-                const sql = "SELECT id, name, price, image FROM products";
-
-                // Con el destructuring separamos los resultados (rows) y la metadata (field)
-                return connection.query(sql);
-            }
-        */
-        const [rows, fields] = await ProductModels.selectAllProducts();
-
-        // Optimizacion 4: Devolvemos error 404 si no hay productos
+        // promesa fullfilled pero no hay productos
         if (rows.length === 0) {
             return res.status(404).json({
                message: "No se encontraron productos" 
             });
         }
-    
-        // console.log(rows);
+
+        // la request fue exitosa!
         res.status(200).json({
             payload: rows,
             total: rows.length // Metadata util para el front
         });
 
-    } catch (error) {
+    } catch (error) { //promesa rejected
         console.log(error); // La consola del servidor nos mostrara cual fue el error cuando nos comunicamos con la BBDD
 
-        // Optimizacion 2: Devolvemos errores 500
+        // Devolvemos errores 500
         res.status(500).json({
             message: "Error interno del servidor al obtener productos"
         })
@@ -55,17 +41,17 @@ export const getAllProducts = async (req, res) => {
 
 
 
-////////////////////
 // Get product by id
+
 export const getProductById = async (req, res) => {
 
-    // Optimizacion 1: Incorporamos manejo de errores con try catch
+    //manejo de errores con try catch
     try {
+
         // Gracias al middleware validateId ya valido este dato y lo recibo en req.id
         // const id = req.params.id; -> este id se encuentra dentro de req.id
-
         
-        const [rows] = await ProductModels.selectProductById(req.id);
+        const [rows] = await ProductModels.selectProductById(req.id); //guardamos en rows lo que nos mande la base de datos en un id especifico
 
         // Optimizacion 4: Devolvemos error 404 si no hay productos con ese id
         if (rows.length === 0) {
@@ -89,48 +75,33 @@ export const getProductById = async (req, res) => {
 }
 
 
-////////////////////
+
 // Create product
+
 export const createProduct = async (req, res) => {
 
-    // Optimizacion 1: Agregamos manejo de errores con try catch
+    // manejo de errores con try catch por q la peticion puede fallar
     try {
         // Gracias al middleware router.use(express.json()) -> Recibimos un objeto JS ya parseado
-        // console.log(req.body);
     
         // Extraemos los valores que vienen en el CUERPO (body) de la peticion http (HTTP Request)
 
-        console.log(req.body);
-        /*
-            {
-            name: 'Desinfectante Cif concentrado',
-            image: 'https://higiton.com.br/cif-desinfetante-concentrado-floral-5l-unilever/',
-            category: 'drink',
-            price: 5000
-            }
-
-        // Gracias al destructuring en una linea resolvemos lo que aca hacemos en 4
-        let nombre = req.body.name;
-        let imagen = req.body.imagen;
-        let categoria = req.body.categoria;
-        let precio = req.body.precio;
-
-        const { name, image, category, price } = req.body;
-        */
+        //inspeccion de datos
+        console.log(req.body);    
         console.table(req.body);
 
-        const { name, image, category, price } = req.body;
+        const { name, image, category, price } = req.body; //destructuring nos arramos hacer uno para cada uno
 
-        // Optimizacion 3: Sanitizamos los strings antes de insertarlos, para normalizar los datos
+        // Sanitizamos los strings antes de insertarlos, para normalizar los datos , o sea borramos los espacios vacios
         const cleanName = name.trim();
 
 
-        const [rows] = await ProductModels.insertProduct(cleanName, image, category, price);
+        const [rows] = await ProductModels.insertProduct(cleanName, image, category, price); //le pasamos los datosque extraimos del formulario para sean creados
     
-        // Optimizacion 5: En lugar de 200 OK, 201 Created
+        // 201 Created con exito
         res.status(201).json({
-            message: `Producto creado con exito con id ${rows.insertId}`,
-            productId: rows.insertId // Optimizacion 4: Devolvemos info util como el nuevo id creado
+            message: `Producto creado con exito con id ${rows.insertId}`, //inster id = numero de id que se le asigno al nuevo registro
+            productId: rows.insertId // devolvemos info util como el nuevo id creado osea solo dira 2, se vera en result
         });
 
     } catch (error) {
@@ -146,22 +117,26 @@ export const createProduct = async (req, res) => {
 
 
 
-////////////////////
+
 // Modify product
+
 export const modifyProduct = async (req, res) => {
+    // manejo de errores con try catch por q la peticion puede fallar
     try {
-        // Extraemos 'activo' que viene desde el formulario del frontend
+        // destructuring,extraemos el cuerpo de la peticion de los datos del formulario y los guardamos en variables
         const { id, name, image, price, category, activo } = req.body;
 
-        // Se lo pasamos al modelo convirtiéndolo a Número (0 o 1)
+        // guardamos en result los datos destructuring.  el activo,Se lo pasamos al modelo convirtiéndolo a Número (0 o 1)
         const [result] = await ProductModels.updateProduct(name, image, price, category, Number(activo), id);
 
+        // Si affectedRows es 0 , significa que el id no existia en la base de datos
         if (result.changedRows === 0) {
             return res.status(404).json({
                 message: `No se actualizo el producto`
             })
         }
         
+        // Si todo salio bien, respondemos con 200 ok y un json de exito
         return res.status(200).json({
             message: "Producto actualizado correctamente"
         });
@@ -176,16 +151,19 @@ export const modifyProduct = async (req, res) => {
 
 
 
-////////////////////
+
+
 // Remove product
 export const removeProduct = async (req, res) => {
     
-    // Optimizacion 1: Incorporamos manejo de errores con try catch
+    // manejo de errores con try catch por q la peticion puede fallar
     try {
+
         // El middleware ya valida y anexa el id en req.id
-        //const id = req.params.id;
+
+        // no usamos rows por una razon muy simpl no hay filas que recibir
         
-        await ProductModels.deleteProduct(req.id);
+        await ProductModels.deleteProduct(req.id); // esperamos la respuesta que nos dara la bd , le pasamos el id especifico
         
         res.status(200).json({
             message: `Producto con id ${req.id} eliminado correctamente`
@@ -193,8 +171,7 @@ export const removeProduct = async (req, res) => {
         
     } catch (error) {
         console.log(error);
-        
-        // Optimizacion 2: Devolvemos errores 500
+        // Devolvemos errores 500
         res.status(500).json({
             message: "Error interno del servidor al eliminar productos"
         })

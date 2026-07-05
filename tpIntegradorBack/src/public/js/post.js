@@ -1,27 +1,28 @@
-const contenedorProductos = document.getElementById("contenedor-productos");
-const postProductForm = document.getElementById("postProduct-form"); // Formulario de productos
-const postUserForm = document.getElementById("postUser-form"); // Formulario de usuarios admin
+//variables locales
+const contenedorProductos = document.getElementById("contenedor-productos"); //captura los elementos html, el contenedor donde se inyecta el producto
+const postProductForm = document.getElementById("postProduct-form"); // seleccion Formulario de productos
+const postUserForm = document.getElementById("postUser-form"); // seleciona Formulario de usuarios admin
 const urlBase = "http://localhost:3000/api";
 
+//solicitud para crear datos
 
-
-// Optimizacion 1: Validacion previa de los datos en el cliente
+// Validacion previa de los datos en el cliente
 function validarFormulario(data) {
     const errores = [];
 
-    if (!data.name || data.name.trim().length < 2) {
+    if (!data.name || data.name.trim().length < 2) { //verifica que el nombre no este vacio o si tiene menos de dos letras al quitarle los espacios con trim
         errores.push("El nombre debe tener al menos 2 caracteres");
     }
 
-    if (!data.price || isNaN(data.price) || Number(data.price) < 0) {
+    if (!data.price || isNaN(data.price) || Number(data.price) < 0) { //que realmente sea un numero y que no sea un valor negativo
         errores.push("El precio debe ser un numero mayor a 0");
     }
 
-    if (!data.image) {
+    if (!data.image) { //si no pusiste una imagen
         errores.push("Debe incluirse una imagen");
     }
 
-    if (!data.category) {
+    if (!data.category) { //si no seleccionaste una categoria
         errores.push("Debe seleccionar una categoria");
     }
 
@@ -30,24 +31,26 @@ function validarFormulario(data) {
 
 
 
-// Optimizacion 2: Mostramos el mensaje de exito o error visualmente
+// el mensaje de exito o error visualmente ,cada vez que algo falle limpia la pantalla
 function mostrarMensaje(type, message) {
     contenedorProductos.innerHTML = `
         <p class="mensaje mensaje-${type}">${message}</p>
     `;
 }
 
+//recibimos el arreglo de errores recorremos cada uno acumulando etiquetas html y los estampamos
 function mostrarListaErrores(array) {
     let htmlErrores = "";
     array.forEach(error => {
         htmlErrores+= `<p class="mensaje mensaje-error">${error}</p>`
     });
-    contenedorProductos.innerHTML = htmlErrores;
+    contenedorProductos.innerHTML = htmlErrores; //pisamos el viejo contenedor
 }
 
 
 
 // Enviamos al endpoint el nuevo usuario admin
+
 postUserForm.addEventListener("submit", async event => {
     event.preventDefault(); // Evitamos el envio por defecto del formulario
 
@@ -58,28 +61,28 @@ postUserForm.addEventListener("submit", async event => {
     const data = Object.fromEntries(formData.entries());
     console.table(data);
     
-    try {
+    try { //disparamos al cartero fetch hacia el endpoint de usuarios mediante post
         const response = await fetch(`${urlBase}/users`, {
-            method: "POST",
+            method: "POST", 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json" //avisamos que se prepare para leer json
             },
-            body: JSON.stringify(data)
+            body: JSON.stringify(data)//transformamos el objeto js en una cadena json
         });
         
         console.log(response); // Response {type: 'cors', url: 'http://localhost:3000/api/products', redirected: false, status: 200, ok: true, …}
 
         // Aca transformare la respuesta JSON que devuelve el endpoint: message: "Producto creado con exito"
-        const result = await response.json(); // Aca obtenemos la respuesta parseada que me devuelve el servidor
+        const result = await response.json(); // Aca obtenemos la respuesta parseada que me devuelve el servidor osea el 2 
 
-        if (!response.ok) {
+        if (!response.ok) { //si el backend rechazo la creacion 
             
-            if (result.listaErrores) {
-                mostrarListaErrores(result.listaErrores);
+            if (result.listaErrores) { //verifica si el backend le envio una propiedad llamada listaErrores
+                mostrarListaErrores(result.listaErrores); //si existe usa la funcion para pintarlos y cortamos con return
                 return;
             }
 
-            mostrarMensaje("error", result.message);
+            mostrarMensaje("error", result.message); //si no mostramos un mensaje de error y cortamos con return
             return;
         }
 
@@ -99,19 +102,20 @@ postUserForm.addEventListener("submit", async event => {
 
 
 // Gestionamos el envio de datos del formulario de producto
-postProductForm.addEventListener("submit", async event => {
-    event.preventDefault();
+postProductForm.addEventListener("submit", async event => { //capturamos el submit del formulario para crear producto
+    event.preventDefault(); // Evitamos el envio por defecto de los formularios html
 
+    //agrupamos todos los campos completados dentro de la variable data
     const formData = new FormData(event.target);
 
     const data = Object.fromEntries(formData.entries());
 
-    // Optimizacion 3: parseamos price antes de enviarlo, porque FormData devuelve todo como strings
+    // parseamos price antes de enviarlo, porque FormData devuelve todo como strings
     data.price = Number(data.price);
 
-    console.log(data); // {name: 'Panchito', image: 'https://www.gmasivos.com/wp-content/uploads/Para-Blog-4-Panchito.png', category: 'food', price: 300}
+    console.log(data);
 
-    // Optimizacion 4: Llamamos a la fnucion para validar los datos del formulario
+    // Llamamos a la fnucion para validar los datos del formulario
     const errores = validarFormulario(data);
 
     // Si hay errores, mostramos mensaje de error y terminamos aca
@@ -122,13 +126,13 @@ postProductForm.addEventListener("submit", async event => {
     }
 
     
-    try {
+    try { //si pasamos la validacion con cero errores, enviamos una peticion al endpoint api products,esperando la respuesta
         const response = await fetch(`${urlBase}/products`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json" //los datos que estoy enviando son json asi que estate atento 
             },
-            body: JSON.stringify(data)
+            body: JSON.stringify(data) //convierto el obj js a json
         });
         
         console.log(response); // Response {type: 'cors', url: 'http://localhost:3000/api/products', redirected: false, status: 200, ok: true, …}
@@ -136,12 +140,12 @@ postProductForm.addEventListener("submit", async event => {
         // Aca transformare la respuesta JSON que devuelve el endpoint: message: "Producto creado con exito"
         const result = await response.json(); // Aca obtenemos la respuesta parseada que me devuelve el servidor
 
-        // Optimizacion 5: Manejamos respuestas no ok del servidor
+        // Manejamos respuestas no ok del servidor
         if (!response.ok) {
             
-            if (result.listaErrores) {
+            if (result.listaErrores) { // si fallo mostramos el mensaje de error
                 mostrarListaErrores(result.listaErrores);
-                return;
+                return; //detenemos todo
             }
 
             mostrarMensaje("error", result.message);

@@ -9,15 +9,12 @@ import { __dirname, join } from "./src/api/utils/index.js";
 import session from "express-session";
 
 
-const {port,session_key} = environments;
-
-
-
 //Archivo principal , funcion principal : levantar servidor , configurar herramientas y coordinar el trafico de datos
-
+//mapa de rutas
 
 ////////////////////
 // Config
+const {port,session_key} = environments;
 const app = express(); 
 const PORT = port;
 app.set("view engine", "ejs"); // Configuramos EJS como motor de plantillas
@@ -62,31 +59,26 @@ app.use(session({
 // primer paso
 
 // Si alguien pide algo relacionado a los productos, se lo deriva a productRoutes
-app.use("/api/products", productRoutes); // Todas las peticiones a esta URL se las pasamos a product.routes.js
+app.use("/api/products", productRoutes); // cualquier peticion que se haga a esta ruta se le pasara a product routes donde express buscara q tipo de peticion es
+                                         // // Redirige todo lo que vaya a /api/products hacia la API REST de productos
 
 // Gracias a las rutas evitamos escribir lo de abajo e invocar middlewares y controladores
-// app.get("/api/products", getAllP...)
-// app.get("/api/products/:id", validateId, getAllP...)
-// app.post("/api/products", getAllP...)
-// app.put("/api/products", getAllP...)
-// app.put("/api/products/:id", validateId, getAllP...)
 
 // Rutas de vistas
 // Si entran a ver la página principal de la tienda, se los manda a viewRoutes
-app.use("/dashboard", viewRoutes);
+app.use("/dashboard", viewRoutes); // esto NO es una api,ya que es una ruta de vista
 
 //Rutas de usuarios
 // si interactuan con los usuarios va a userRoutes
-app.use("/api/users", userRoutes);
+app.use("/api/users", userRoutes); // la api de usuarios,datos puros
 
 //rutas de autenticacion
 //si quiere loguearse lo manda a authroutes
-app.use("/login", authRoutes);
+app.use("/login", authRoutes); // la api de login,datos puros 
 
 //Rutas de ventas
 // Si interactuan con las ventas va a saleroutes
-app.use("/api/sales", saleRoutes);
-
+app.use("/api/sales", saleRoutes); // la api de ventas,datos puros 
 
 
 app.listen(PORT, () => {
