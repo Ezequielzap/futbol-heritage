@@ -42,6 +42,8 @@ getProductForm.addEventListener("submit", async event => {
     try {
         // Optimizacion 3: Evitamos hardcodear la URL guardandola previamente en una variable
         // Hacemos el fetch a /api/products pasandole el valor del id
+        //guardamos en una variable la response que nos da fecht
+        //response = info del producto
         const response = await fetch(`${urlBase}/${idProd}`);
 
         // Transformamos la informacion JSON del producto en un objeto JS
@@ -55,23 +57,6 @@ getProductForm.addEventListener("submit", async event => {
 
         console.log(data.payload[0]); // Aca extraigo directamente el objeto (devuelve un solo objeto en un array de objetos)
 
-        /*  Que trae payload?
-        {
-            "payload": [
-                {
-                "id": 41,
-                "name": "Fernetazo Chabona",
-                "image": "https://pointlaventanita.com/wp-content/uploads/2024/05/chabona.webp",
-                "category": "drink",
-                "price": "2300.00",
-                "active": 1
-                }
-            ]
-        }
-
-        payload: Array(1)
-        0: {id: 41, name: 'Fernetazo Chabona', image: 'https://pointlaventanita.com/wp-content/uploads/2024/05/chabona.webp', category: 'drink', price: '2300.00', …}
-        */
 
         // Guardo el objeto en una variable y se la paso a la funcion mostrarProducto para que muestre la url
         const producto = data.payload[0];

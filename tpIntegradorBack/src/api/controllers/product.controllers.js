@@ -2,6 +2,7 @@
     Controladores de productos
 *================================*/
 
+//Porque en el patrón MVC el controlador debe encargarse únicamente de la lógica de la petición y la respuesta. Toda la comunicación con la base de datos se centraliza en los modelos, logrando un código más organizado, reutilizable y fácil de mantener."
 
 //gestionan peticiones y respuestas 
 

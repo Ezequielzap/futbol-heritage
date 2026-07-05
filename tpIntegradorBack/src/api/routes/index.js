@@ -10,6 +10,10 @@ import saleRoutes from "./sale.routes.js";
 // Centraliza todas las rutas y las exporta con un nombre
 // toda ruta hecha debe pasar primero por aqui para ser exportada
 
+//Reduce la cantidad de imports.Centraliza todas las exportaciones.
+// Hace el código más limpio.
+// Si agregás una ruta nueva, solo modificás el archivo barril.
+
 export {
     productRoutes,
     viewRoutes,

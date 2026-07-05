@@ -69,7 +69,8 @@ app.use(session({
 
 // primer paso
 
-app.use("/api/products", productRoutes); // Todas las peticiones a esta URL se las pasamos a product.routes.js
+//cualquier petición cuya URL comience con /api/products será derivada al archivo productRoutes, donde Express buscará la ruta específica (GET, POST, PUT, DELETE, y ejecutará el controlador correspondiente.
+app.use("/api/products", productRoutes); 
 
 // Gracias a las rutas evitamos escribir lo de abajo e invocar middlewares y controladores
 // app.get("/api/products", getAllP...)

@@ -2,6 +2,8 @@
     Modelos de productos 
 *================================*/
 
+//La carpeta models contiene las funciones encargadas de interactuar con la base de datos mediante consultas SQL. El controlador las utiliza para obtener, insertar, modificar o eliminar información
+
 import connection from "../database/db.js";
 
 

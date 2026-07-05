@@ -59,6 +59,7 @@ postUserForm.addEventListener("submit", async event => {
     console.table(data);
     
     try {
+        //Con fetch realizamos una petición HTTP desde el frontend hacia la API del backend. a "api/users"
         const response = await fetch(`${urlBase}/users`, {
             method: "POST",
             headers: {
