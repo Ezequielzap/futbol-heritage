@@ -1,18 +1,24 @@
 ////////////////////
 // Importaciones
-import express from "express";
+import express from "express"; // traemos express para crear el servidor
 import environments from "./src/api/config/environments.js";
 import cors from "cors";
 import { loggerURL } from "./src/api/middlewares/middlewares.js";
 import { authRoutes, productRoutes, viewRoutes, userRoutes,saleRoutes } from "./src/api/routes/index.js";
 import { __dirname, join } from "./src/api/utils/index.js";
 import session from "express-session";
+
+
 const {port,session_key} = environments;
+
+
+
+//Archivo principal , funcion principal : levantar servidor , configurar herramientas y coordinar el trafico de datos
 
 
 ////////////////////
 // Config
-const app = express();
+const app = express(); 
 const PORT = port;
 app.set("view engine", "ejs"); // Configuramos EJS como motor de plantillas
 app.set("views", join(__dirname, "src/views"));
@@ -38,21 +44,7 @@ app.use(express.static(join(__dirname, "src/public")));
 // Gracias a esto, podremos acceder a un fichero CSS poniendo localhost:3000/css/styles.css
 
 
-/*
-Paso 1: Al hacer un login exitoso, creo una sesion
 
-Paso 2: Con esta sesion creada redirijo a dashboard y ahi ya puedo navegar
-
-Paso 3: Crearemos el middleware requireLogin para proteger las rutas y en cada llamada chequear si hay una sesion
-
-Paso 4: Crear el boton para logout y redirigir a login
-keep
-
-
-npm i express-session
-
-
-*/
 /////////////////////////
 // Middleware de sesion
 app.use(session({
@@ -80,19 +72,24 @@ app.use("/api/products", productRoutes);
 // app.put("/api/products/:id", validateId, getAllP...)
 
 // Rutas de vistas
+// Si entran a ver la página principal de la tienda, se los manda a viewRoutes
 app.use("/dashboard", viewRoutes);
 
 //Rutas de usuarios
+// si interactuan con los usuarios va a userRoutes
 app.use("/api/users", userRoutes);
 
 //rutas de autenticacion
+//si quiere loguearse lo manda a authroutes
 app.use("/login", authRoutes);
 
 //Rutas de ventas
+// Si interactuan con las ventas va a saleroutes
 app.use("/api/sales", saleRoutes);
 
 
 
 app.listen(PORT, () => {
-    console.log(`Servidor corriendo en el puerto ${PORT}`)
+    console.log(`Servidor corriendo en el puerto ${PORT}`) //encendemos el servidor en el puerto 3000,
+                                                           //ahora el servidor se quedara escuchando cualquier interaccion del usuario con el front
 })
