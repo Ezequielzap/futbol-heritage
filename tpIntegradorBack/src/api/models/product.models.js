@@ -9,7 +9,7 @@ import connection from "../database/db.js";
 // Seleccionar todos los productos (SOLO ACTIVOS)
 const selectAllProducts = () => {
     // Filtrado para que en el frontend solo aparezcan los activos
-    const sql = "SELECT id, nombre, precio, img FROM products WHERE activo = 1";
+    const sql = "SELECT id, nombre, precio, img ,categoria FROM products WHERE activo = 1";
     return connection.query(sql);
 }
 
