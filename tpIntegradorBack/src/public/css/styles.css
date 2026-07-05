@@ -243,3 +243,32 @@ button:hover, input[type="submit"]:hover {
     background-color: var(--msg-exito-bg);
     border: 1px solid var(--msg-exito-border);
 }
+
+/* ==================
+   CERRAR SESION
+================== */
+
+/* ==================
+   BOTÓN CERRAR SESIÓN 
+================== */
+
+/* Resetea el formulario de logout para que no use el diseño de los formularios de alta */
+.form-logout {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0; /* Elimina el margen de 40px que lo empujaba hacia abajo */
+}
+
+/* Estiliza el botón para que ocupe solo su espacio y no tenga márgenes extras */
+.form-logout input[type="submit"] {
+    margin-bottom: 0; /* Quita el espacio de 15px inferior */
+    width: auto;
+    padding: 10px 25px; /* Le da un formato más estilizado de botón largo */
+    background-color: #333333; 
+    border: 1px solid #444;
+}
+
+.form-logout input[type="submit"]:hover {
+    background-color: #4a4a4a;
+}
