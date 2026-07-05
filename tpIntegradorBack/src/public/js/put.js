@@ -1,15 +1,19 @@
-const contenedorProductos = document.getElementById("contenedor-productos");
+//variables locales
+const contenedorProductos = document.getElementById("contenedor-productos"); //captura los elementos html, el contenedor donde se inyecta el producto
 const getProductForm = document.getElementById("getProduct-form");
 const contenedorForm = document.getElementById("contenedor-form");
 const urlBase = "http://localhost:3000/api/products";
 
-// Optimizacion 1: Mostramos el mensaje de exito o error visualmente
+//solicitud para editar datos
+
+// el mensaje de exito o error visualmente ,cada vez que algo falle limpia la pantalla
 function mostrarMensaje(type, message) {
     contenedorProductos.innerHTML = `
         <p class="mensaje mensaje-${type}">${message}</p>
     `;
 }
 
+//recibimos el arreglo de errores recorremos cada uno acumulando etiquetas html y los estampamos
 function mostrarListaErrores(array) {
     let htmlErrores = "";
     array.forEach(error => {
@@ -21,24 +25,24 @@ function mostrarListaErrores(array) {
 getProductForm.addEventListener("submit", async event => {
     event.preventDefault(); //Evitamos el envio por defecto HTML del formulario
 
-    // Extraemos el id del producto
-    const idProd = event.target.idProd.value.trim();
+    // Extraemos el id del producto,entrando al formulario y buscando el cuadro de texto
+    const idProd = event.target.idProd.value.trim(); //extraemos el texto escrito en value y le quitamos espacios con trim
 
-    // Optimizacion 2: Tambien filtramos en el cliente en caso de que no haya un id valido
+    // Tambien filtramos en el cliente en caso de que no haya un id valid
     if (!idProd) {
         mostrarMensaje("error", "Ingresá un ID valido");
         return;
     }
     
     try {
-        // Vamos a hacer el fetch a una URL personalizada
+        // Hacemos el fetch a /api/products pasandole el valor del id
         const response = await fetch(`${urlBase}/${idProd}`);
         console.log(response);
 
         // Procesamos los datos que devuelve el servidor
         const datos = await response.json();
 
-            // Optimizacion 4: Evaluamos si el servidor no respondio un ok
+            // Evaluamos si el servidor no respondio un ok
             if (!response.ok) {
             mostrarMensaje("error", datos.message);
             return;
@@ -47,19 +51,12 @@ getProductForm.addEventListener("submit", async event => {
 
         
 
-        const producto = datos.payload[0];
+        const producto = datos.payload[0];  // Guardo el objeto en una variable 
+      
 
         console.log(producto); 
-        /* {
-            "id": 41,
-            "name": "Fernet Cola Chabona",
-            "image": "https://pointlaventanita.com/wp-content/uploads/2024/05/chabona.webp",
-            "category": "drink",
-            "price": "4300.00",
-            "active": 1
-        }*/
 
-        renderizarProducto(producto);
+        renderizarProducto(producto); //y se la paso a la funcion mostrarProducto para que muestre la url
 
     } catch (error) {
         console.error("error", "Error al obtener el producto");
@@ -68,7 +65,8 @@ getProductForm.addEventListener("submit", async event => {
     }
 });
 
-function renderizarProducto(producto) {
+function renderizarProducto(producto) { //recibe el objeto producto de la peticion y lo dibujamos
+    //dibujamos la tarjeta del producto encontrado y agregamos un boton especial llamado updateproduct
     let htmlProducto = `
     <ul>
         <li class="lista-producto">
@@ -79,22 +77,20 @@ function renderizarProducto(producto) {
     </ul>
     `;
 
-    contenedorProductos.innerHTML = htmlProducto;
+    contenedorProductos.innerHTML = htmlProducto; //pisamos el contenido del viejo contenedor productos 
 
-    // Otra opcion seria agregando el atributo onclick="nombrefuncion"
+    const deleteProductButton = document.getElementById("updateProduct-button"); //como se creo el boton updateproduct arriba le colgamos un evento
 
-    const deleteProductButton = document.getElementById("updateProduct-button");
+    deleteProductButton.addEventListener("click", event => { //capturamos el submit del formulario para modificar producto
+        event.stopPropagation(); // Evitamos el envio por defecto de los formularios html
 
-    deleteProductButton.addEventListener("click", event => {
-        event.stopPropagation();
-
-        const confirmacion = confirm("Querés actualizar este producto?");
+        const confirmacion = confirm("Querés actualizar este producto?"); //ventana emergente si da aceptar es true si da cancelar es false
         console.log(confirmacion);
 
-        if(!confirmacion) {
+        if(!confirmacion) { //si la eliminacion se cancelo mostramos un alert
             alert("Eliminacion cancelada");
         } else {
-            crearFormularioPut(event, producto);
+            crearFormularioPut(event, producto); //si no llamamos a la funcion y lo borramos
         }
     });
 }
@@ -102,9 +98,10 @@ function renderizarProducto(producto) {
 // Funcion para realizar una operacion put/update
 async function crearFormularioPut(event, producto) {
 
-    event.stopPropagation();
+    event.stopPropagation();// Evitamos el envio por defecto de los formularios html
     console.table(producto);
 
+    //creamos el formulario escondiendo el id
     let updateFormHTML = `
         <hr>
         <form id="updateProduct-form" class="form-alta">
@@ -137,9 +134,9 @@ async function crearFormularioPut(event, producto) {
         </form>
     `;
 
-    contenedorForm.innerHTML = updateFormHTML;
+    contenedorForm.innerHTML = updateFormHTML;  //pisamos el contenido del viejo contenedor productos 
 
-    const updateProductForm = document.getElementById("updateProduct-form");
+    const updateProductForm = document.getElementById("updateProduct-form"); //como creamos un nuevo boton arriba hay que colgarle un evento
 
     // Capturamos el evento de envio de nuestro nuevo formulario creado dinamicamente
     updateProductForm.addEventListener("submit", event => {
@@ -161,21 +158,21 @@ async function actualizarProducto(event) {
     data.price = Number(data.price);
     data.activo = Number(data.activo); // Convertimos el "1" o "0" del select a número puro
 
-    try {
+    try { //enviamos la peticion utilizando put al verbo correcto de api rest 
         const response = await fetch("http://localhost:3000/api/products/",{
             method: "PUT",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json" //lo enviaremos en json
             },
-            body: JSON.stringify(data)
+            body: JSON.stringify(data) // lo parseamos a json
         });
 
         console.log(response);
 
-        const result = await response.json();
+        const result = await response.json(); //esperamos y transformamos la respuesta del servidor
         console.log(result);
 
-        // Manejamos una respuesta no ok del servidor
+        // Si el backend rechaza los cambios por ejemplo, porque fallo el middleware de validación del backend, limpia el formulario, renderiza la lista de errores que vinieron del servidor y detiene el flujo
         if (!response.ok) {
             console.log(`Lista de errores: \n ${result.listaErrores ? result.listaErrores.length : 0}`);
             contenedorForm.innerHTML = "";
@@ -188,7 +185,7 @@ async function actualizarProducto(event) {
 
         // Si todo sale bien, limpiamos los formularios viejos y damos el mensaje de éxito
         getProductForm.reset(); // Limpia el buscador de ID
-        contenedorForm.innerHTML = "";
+        contenedorForm.innerHTML = ""; //limpia el contenedor
         mostrarMensaje("exito", result.message);
         console.log(result.message);
 

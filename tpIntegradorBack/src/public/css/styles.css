@@ -1,10 +1,10 @@
 :root {
-    --msg-error-bg: #f8d7da;
-    --msg-error-color: #58151c;
-    --msg-error-border: #f1aeb5;
-    --msg-exito-bg: #d1e7dd;
-    --msg-exito-color: #0a3622;
-    --msg-exito-border: #a3cfbb;
+    --msg-error-bg: white;
+    --msg-error-color: crimson;
+    --msg-error-border: pink;
+    --msg-exito-bg: white;
+    --msg-exito-color: green;
+    --msg-exito-border: wheat;
 }
 
 /* ==================
@@ -20,7 +20,7 @@
    GENERALES
 ================== */
 body {
-    background-color: #292929;
+    background-color: black;
     color: white;
     font-family: Arial, Helvetica, sans-serif;
     padding: 15px;
@@ -78,7 +78,7 @@ header {
 }
 
 .enlace a:hover {
-    color: #cfcfcf;
+    color: wheat;
 }
 
 /* ==================
@@ -118,7 +118,7 @@ h2 {
 .card-producto img {
     width: 100px;
     height: 100px;
-    object-fit: contain; /* Evita que las pelotas de fútbol se deformen */
+    object-fit: contain; 
 }
 
 .card-producto h4 {
@@ -172,12 +172,12 @@ input, select, textarea {
     margin-bottom: 15px;
     border: none;
     border-radius: 6px;
-    background-color: #444;
+    background-color: black;
     color: white;
 }
 
 input:focus, select:focus, textarea:focus {
-    outline: 2px solid #777;
+    outline: 2px solid gray;
 }
 
 /* ==================

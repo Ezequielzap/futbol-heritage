@@ -1,10 +1,10 @@
+//variables globales
 const API_URL = "http://localhost:3000/api/products";
+let todosLosProductos = []; //arrays vacios que serviran para recordar en todo momento los productos totales
+let productosFiltrados = []; //arrays vacios que serviran para recordar en todo momento los productos filtrados
+let carrito = []; //arrays vacios que serviran para recordar en todo momento que metimos al carrito
 
-let todosLosProductos = [];
-let productosFiltrados = [];
-let carrito = [];
-
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => { //espera que el navegador termine de cargar todo el codigo html y construirlo,en cuento este lista dispara la funcion
     inicializarAplicacion();
 });
 

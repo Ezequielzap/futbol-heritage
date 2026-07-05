@@ -1,8 +1,13 @@
-const contenedorProductos = document.getElementById("contenedor-productos");
-const getProductForm = document.getElementById("getProduct-form");
+//variables globales
+
+const contenedorProductos = document.getElementById("contenedor-productos");//captura los elementos html, el contenedor donde se inyecta el producto
+const getProductForm = document.getElementById("getProduct-form"); //formulario de busqueda
 const urlBase = "http://localhost:3000/api/products";
 
-// Optimizacion 1: Mostramos el mensaje de error visualmente
+
+//solicitud para traer datos
+
+// cada vez que algo falle limpia la pantalla y clava el cartel html dinamico
 function mostrarError(message) {
     contenedorProductos.innerHTML = `
         <p class="mensaje mensaje-error">${message}</p>
@@ -15,24 +20,11 @@ getProductForm.addEventListener("submit", async event => {
 
     console.log(event.target); // Apunto al elemento que activo el evento (hago referencia al propio formulario) <form id="getProduct-form">...</form>
 
-    /*
-    // Convertimos los datos de nuestro formulario (event.target) en un objeto FormData
-    const formData = new FormData(event.target);
-    console.log(formData); // FormData { id → "41" }
+    // Extraemos el id del producto,entrando al formulario y buscando el cuadro de texto
+    const idProd = event.target.idProd.value.trim(); //extraemos el texto escrito en value y le quitamos espacios con trim
 
-    // Convertimos este objeto FormData en un objeto normal JavaScript
-    // Pasamos de un objeto nativo FormData { id → "41" } a un Object { id: "41" }
-    const data = Object.fromEntries(formData.entries());
-    console.log(data); // Object { id: "41" }
 
-    const idProd = data.id;
-    console.log(idProd); // 41
-    */
-
-    // Optimizacion 2: Si hay un solo valor, podemos saltarnos el FormData + Object.fromEntries
-    const idProd = event.target.idProd.value.trim();
-
-    // Optimizacion 2: Tambien filtramos en el cliente en caso de que no haya un id valido
+    // Tambien filtramos en el cliente en caso de que no haya un id valido
     if (!idProd) {
         mostrarError("Ingresá un ID valido");
         return;
@@ -40,7 +32,6 @@ getProductForm.addEventListener("submit", async event => {
 
 
     try {
-        // Optimizacion 3: Evitamos hardcodear la URL guardandola previamente en una variable
         // Hacemos el fetch a /api/products pasandole el valor del id
         //guardamos en una variable la response que nos da fecht
         //response = info del producto
@@ -49,7 +40,7 @@ getProductForm.addEventListener("submit", async event => {
         // Transformamos la informacion JSON del producto en un objeto JS
         const data = await response.json();
 
-        // Optimizacion 4: Evaluamos si el servidor no respondio un ok
+        // Evaluamos si el servidor no respondio un ok
         if (!response.ok) {
             mostrarError(data.message);
             return;
@@ -60,9 +51,9 @@ getProductForm.addEventListener("submit", async event => {
 
         // Guardo el objeto en una variable y se la paso a la funcion mostrarProducto para que muestre la url
         const producto = data.payload[0];
-        console.log(producto); // {id: 41, name: 'Fernetazo Chabona', image: 'https://pointlaventanita.com/wp-content/uploads/2024/05/chabona.webp', category: 'drink', price: '2300.00', …}
+        console.log(producto); 
         
-        mostrarProducto(producto);
+        mostrarProducto(producto); // gracias a datos.payload ahora vamos a poder usar producto.id,producto.nombre,etc 
         
 
     } catch (error) {
@@ -72,9 +63,10 @@ getProductForm.addEventListener("submit", async event => {
     }
 });
 
-function mostrarProducto(producto) {
+function mostrarProducto(producto) { //recibe el objeto producto de la peticion y lo dibujamos
     console.table(producto); // Recibimos correctamente el producto en esta funcion
 
+    //generamos un bloque de etiquetas html
     let htmlProducto = `
         <ul>
             <li class="lista-producto">
@@ -84,5 +76,5 @@ function mostrarProducto(producto) {
         </ul>
     `;
 
-    contenedorProductos.innerHTML = htmlProducto;
+    contenedorProductos.innerHTML = htmlProducto; //pisamos el contenido del viejo contenedor productos 
 }   

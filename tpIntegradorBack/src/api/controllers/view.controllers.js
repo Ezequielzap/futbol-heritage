@@ -2,7 +2,7 @@
     Controladores de vistas
 *================================*/
 
-//gestionan peticiones y respuestas 
+
 
 import ProductModels from "../models/product.models.js";
 
